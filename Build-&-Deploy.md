@@ -11,39 +11,37 @@ Third-party tools for BE are: database (PostgreSQL) and search-engine/index (Sol
 - PostgreSQL
     - Create a database and user with a role that can create tables (user, password, database-name will be provided to app through application.yml)
 - Solr
-    - Create 2 cores (necessary for running the app):
-        - `uas`
-            - UAS core is using pre-populated managed-schema; therefore replace it with managed-schema file from app resources folder
-        - `card`
-            - Card core requires schema + config; therefore copy them from source code folder to folder where core is installed and remove default managed-schema.
-        - Resource folder with necessary index files: `api/src/main/resources/index/`
-    - Create another "test" cores (useful for testing, otherwise tests would wipe live data in cores mentioned above)
-        - `uas-test`
-        - `card-test`
-        - Replace `schema.xml`, `solrconfig.xml` and `managed-schema` as you did with regular `uas` and `card` cores.
-        - Names of cores can be different, but you must as well change them in `api/src/test/resources/application.properties`
+    - Create 2 live and 2 test cores:
+        - start Solr on port: `solr start -p 8983` (the same port as declared in application property file)
+        - copy these 2 folders into .../{solr-folder}/server/solr/configsets:
+            - `src/main/resources/index/indihu-mind-card-schema`
+            - `src/main/resources/index/indihu-mind-managed/`
+        - start creating cores (2 above mentioned configsets must be in the .../solr/configsets folder)
+            - `solr create -c uas -d indihu-mind-managed`
+            - `solr create -c uas-test -d indihu-mind-managed`
+            - `solr create -c card -d indihu-mind-card-schema`
+            - `solr create -c card-test -d indihu-mind-card-schema`
+        - restart Solr server to load newly created cores: `solr restart` or `solr stop -p 8983 && solr start -p 8983`
 
 ## BE Build Info:
 - Once database and search-engine is set up you can move onto modifying `api/src/main/resources/application.yml`
 - Application.yml contains multiple `INSERT_VALUE_HERE` entries
     - `spring.datasource` + `spring.liquibase` properties must be filled according to the created database and user
-    - `securit.jwt.secret` fill with a password encoded in Base64 format
+    - `security.jwt.secret` fill with a password encoded in Base64 format
+        - For example, if you choose secret phrase `myStrongSecret` then set the property to Base64 encoded value `bXlTdHJvbmdTZWNyZXQ=`
     - `spring.mail` properties should be filled with credentials for SMTP server that will send automatic emails.
 - Other properties, especially ports should be overwritten if necessary (e.g. PostgreSQL or Solr not running on default ports)
 - Building the app can be done with maven-wrapper that is shipped with application or with installed maven.
-    - `mvn clean package -DskipTests`
+    - `mvn clean packed -DskipTests` (skipping tests because some tests are async and false negatives might occur)
 - Start the app
     - `mvn spring-boot:run`
-    - If application.yml contains property `env=staging` then the database with the index will be wiped and test-data will be created (might fail if Solr or DB is not set up correctly).
-- Verify app is running on `localhost:8080/swagger-ui/`, Swagger UI should load if application is correctly running.
-    - If test-data was created then DB should contain table `vzb_user` with row for `user@vzb.cz`.
+    - If application.yml contains property `env=staging` then the database with the index will be wiped and test-data will be created (might fail if Solr or DB are not set up correctly).
+- Verify application is running on `localhost:8080/swagger-ui/`, Swagger UI should load if application is correctly running.
+    - If test-data was created then DB should contain table `vzb_user` with some rows.
     - With Swagger, you can quickly test login phase
-        - use `POST /api/login` to send Base64 encoded `Basic token` (token part is string created by encoding user credentials as `login:password` into Base64 format)
-
-### Commands to alter card core as an **EXAMPLE** (modify for a targeted system)
-  - `cp ./src/main/resources/index/schema.xml /solr/server/solr/card/conf/schema.xml`
-  - `cp ./src/main/resources/index/solrconfig.xml /solr/server/solr/card/conf/solrconfig.xml`
-  - `rm -f /solr/server/solr/card/conf/managed-schema`
+        - use `POST /api/login` to send Base64 encoded `Basic token` (token part is string created by encoding user credentials as `email:password` into Base64 format)
+        - test data is created for testing user: `user@vzb.cz` with password `vzb` (`user@vzb.cz:vzb`), Base 64 encoded: `dXNlckB2emIuY3o6dnpi`
+            - therefore, use `POST /api/login` with header `Authorization: Basic dXNlckB2emIuY3o6dnpi`. Bearer token should be returned from the server. Use this Bearer token to authorize next requests.
 
 # application.properties (application.yml) info
 - Create application.properties file next to jar to override application.yml in src/main/resources
