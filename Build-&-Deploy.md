@@ -32,7 +32,7 @@ Third-party tools for BE are: database (PostgreSQL) and search-engine/index (Sol
     - `spring.mail` properties should be filled with credentials for SMTP server that will send automatic emails.
 - Other properties, especially ports should be overwritten if necessary (e.g. PostgreSQL or Solr not running on default ports)
 - Building the app can be done with maven-wrapper that is shipped with application or with installed maven.
-    - `mvn clean packed -DskipTests` (skipping tests because some tests are async and false negatives might occur)
+    - `mvn clean package -DskipTests` (skipping tests because some tests are async and false negatives might occur)
 - Start the app
     - `mvn spring-boot:run`
     - If application.yml contains property `env=staging` then the database with the index will be wiped and test-data will be created (might fail if Solr or DB are not set up correctly).
