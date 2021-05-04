@@ -13,7 +13,7 @@ Third-party tools for BE are: database (PostgreSQL) and search-engine/index (Sol
 - Solr
     - Create 2 live and 2 test cores:
         - start Solr on port: `solr start -p 8983` (the same port as declared in application property file)
-        - copy these 2 folders into .../{solr-folder}/server/solr/configsets:
+        - copy these 2 folders into `{installed-solr-folder}/server/solr/configsets`:
             - `src/main/resources/index/indihu-mind-card-managed/`
             - `src/main/resources/index/indihu-mind-managed/`
         - start creating cores (2 above mentioned configsets must be in the .../solr/configsets folder)
