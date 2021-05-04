@@ -19,8 +19,8 @@ Third-party tools for BE are: database (PostgreSQL) and search-engine/index (Sol
         - start creating cores (2 above mentioned configsets must be in the .../solr/configsets folder)
             - `solr create -c uas -d indihu-mind-managed`
             - `solr create -c uas-test -d indihu-mind-managed`
-            - `solr create -c card -d indihu-mind-card-schema`
-            - `solr create -c card-test -d indihu-mind-card-schema`
+            - `solr create -c card -d indihu-mind-card-managed`
+            - `solr create -c card-test -d indihu-mind-card-managed`
         - restart Solr server to load newly created cores: `solr restart` or `solr stop -p 8983 && solr start -p 8983`
 
 ## BE Build Info:
